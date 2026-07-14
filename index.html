@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Shopping Adventure VR</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Kanit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Kanit', 'Fredoka One', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        .cartoon-btn {
+            box-shadow: 4px 4px 0px 0px #000;
+            transition: all 0.1s ease;
+        }
+        .cartoon-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px 0px #000;
+        }
+        .cartoon-panel {
+            box-shadow: 6px 6px 0px 0px #000;
+            border: 4px solid #000;
+        }
+        .shelf-card {
+            border: 4px solid #000;
+            box-shadow: 4px 4px 0px 0px #000;
+            transition: transform 0.2s;
+        }
+        .shelf-card:hover {
+            transform: translateY(-2px);
+        }
+        .emoji-item {
+            transition: all 0.2s ease;
+        }
+        .emoji-item:active {
+            transform: scale(0.9);
+        }
+        /* แถบปรับสไตล์การ์ตูน */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #e2e8f0;
+            border-radius: 9999px;
+            height: 12px;
+            border: 2px solid #000;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #f59e0b;
+            border: 2px solid #000;
+            cursor: pointer;
+        }
+        /* เอฟเฟกต์สำหรับโหมด VR สองตา */
+        .vr-split-screen {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body class="bg-amber-50 overflow-hidden w-screen h-screen flex flex-col">
+
+    <!-- หน้าหลัก (Main Menu) -->
+    <div id="main-menu" class="absolute inset-0 flex flex-col justify-between p-6 z-30 bg-amber-100 overflow-y-auto">
+        <!-- แถบหัวข้อใหญ่สไตล์การ์ตูน -->
+        <div class="text-center mt-4">
+            <h1 class="text-5xl md:text-7xl font-extrabold text-amber-500 tracking-wider drop-shadow-[4px_4px_0px_rgba(0,0,0,1)] uppercase font-[Fredoka One] animate-bounce">
+                Shopping Adventure
+            </h1>
+            <span class="inline-block mt-2 px-6 py-2 bg-yellow-400 border-4 border-black rounded-full font-bold text-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] text-lg">
+                🛒 Learn English with Fun Emojis! ✨
+            </span>
+        </div>
+
+        <!-- กลางหน้าจอ: ผู้ช่วย AI ช็อปปี้และลูกโป่งคำพูด -->
+        <div class="flex flex-col md:flex-row items-center justify-center gap-6 my-auto max-w-4xl mx-auto w-full">
+            <!-- ตัวละครผู้ช่วยน่ารัก (Emoji SVG Animation) -->
+            <div class="w-32 h-32 md:w-44 md:h-44 bg-white border-4 border-black rounded-full p-2 flex items-center justify-center shadow-[4px_4px_0px_rgba(0,0,0,1)] relative">
+                <span class="text-7xl md:text-8xl">👩‍🍳</span>
+                <span class="absolute -top-2 -right-2 text-3xl">✨</span>
+            </div>
+            
+            <!-- ลูกโป่งบทสนทนาต้อนรับ -->
+            <div class="bg-white border-4 border-black p-5 rounded-3xl max-w-md w-full shadow-[6px_6px_0px_0px_#000] relative">
+                <h3 class="font-bold text-amber-500 text-lg mb-1 flex items-center gap-1">
+                    <span>AI Helper Shopie:</span> 🤖
+                </h3>
+                <p id="menu-ai-speech" class="text-xl md:text-2xl font-black text-gray-800">
+                    "Loading greeting..."
+                </p>
+                <button onclick="speakGreeting()" class="mt-3 text-sm text-blue-500 hover:text-blue-600 font-bold flex items-center gap-1.5 bg-blue-50 border-2 border-black px-3 py-1 rounded-xl w-fit">
+                    <i data-lucide="volume-2" class="w-4 h-4"></i> พูดอีกครั้ง (Listen)
+                </button>
+            </div>
+        </div>
+
+        <!-- ปุ่มเมนูด้านล่าง -->
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4 max-w-5xl mx-auto w-full mb-4">
+            <button onclick="startGame()" class="col-span-2 md:col-span-1 py-4 bg-emerald-400 hover:bg-emerald-300 text-black font-extrabold text-xl rounded-2xl border-4 border-black cartoon-btn flex flex-col items-center justify-center gap-2">
+                <i data-lucide="play" class="w-8 h-8 fill-black"></i>
+                START GAME
+            </button>
+            <button onclick="toggleModal('how-to-play-modal')" class="py-4 bg-sky-400 hover:bg-sky-300 text-black font-extrabold text-lg rounded-2xl border-4 border-black cartoon-btn flex flex-col items-center justify-center gap-2">
+                <i data-lucide="help-circle" class="w-8 h-8"></i>
+                How to Play
+            </button>
+            <button onclick="openTeacherMode()" class="py-4 bg-pink-400 hover:bg-pink-300 text-black font-extrabold text-lg rounded-2xl border-4 border-black cartoon-btn flex flex-col items-center justify-center gap-2">
+                <i data-lucide="graduation-cap" class="w-8 h-8"></i>
+                Teacher Mode
+            </button>
+            <button onclick="showLeaderboard()" class="py-4 bg-yellow-400 hover:bg-yellow-300 text-black font-extrabold text-lg rounded-2xl border-4 border-black cartoon-btn flex flex-col items-center justify-center gap-2">
+                <i data-lucide="trophy" class="w-8 h-8"></i>
+                Leaderboard
+            </button>
+            <button onclick="toggleModal('settings-modal')" class="py-4 bg-violet-400 hover:bg-violet-300 text-black font-extrabold text-lg rounded-2xl border-4 border-black cartoon-btn flex flex-col items-center justify-center gap-2">
+                <i data-lucide="settings" class="w-8 h-8"></i>
+                Settings
+            </button>
+        </div>
+    </div>
+
+    <!-- หน้าต่างหลักตอนเล่นเกม (In-Game Window) -->
+    <div id="game-screen" class="hidden flex-1 flex flex-col h-full relative overflow-hidden bg-emerald-50">
+        
+        <!-- ส่วนบน: แถบสถานะ HUD -->
+        <div class="bg-white border-b-4 border-black p-4 flex flex-col md:flex-row justify-between items-center gap-4 z-10">
+            <!-- ซ้าย: คะแนน & พลังชีวิต -->
+            <div class="flex items-center gap-4 w-full md:w-auto justify-between md:justify-start">
+                <div class="bg-amber-100 border-4 border-black rounded-2xl px-4 py-1.5 flex items-center gap-2">
+                    <span class="text-lg font-black text-amber-600">SCORE:</span>
+                    <span id="hud-score" class="text-2xl font-black text-black">0</span>
+                </div>
+                <div class="bg-red-50 border-4 border-black rounded-2xl px-4 py-1.5 flex items-center gap-1.5" id="hud-hearts">
+                    <!-- จะสปอว์นไอคอนหัวใจตรงนี้ -->
+                </div>
+            </div>
+
+            <!-- กลาง: บอร์ดภารกิจใหญ่สะดุดตา -->
+            <div class="bg-yellow-100 border-4 border-black rounded-3xl p-3 max-w-xl w-full text-center relative shadow-[4px_4px_0px_#000]">
+                <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-0.5 bg-purple-500 text-white font-extrabold border-2 border-black rounded-full text-xs tracking-wider">
+                    MISSION <span id="hud-mission-index">1</span>/<span id="hud-max-missions">5</span>
+                </div>
+                <div class="mt-1 flex flex-col items-center justify-center">
+                    <p id="hud-mission-text" class="text-xl md:text-2xl font-black text-slate-800">Loading mission...</p>
+                    <div class="flex items-center gap-2 mt-1">
+                        <span id="hud-category-badge" class="px-2 py-0.5 bg-sky-400 text-black border-2 border-black rounded-lg text-xs font-bold">Category</span>
+                        <button onclick="speakMission()" class="bg-amber-400 hover:bg-amber-300 border-2 border-black text-black text-xs font-bold px-3 py-0.5 rounded-lg flex items-center gap-1">
+                            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> ฟังเสียงโจทย์ (Listen)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ขวา: เวลาถอยหลัง -->
+            <div class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
+                <div class="bg-white border-4 border-black rounded-2xl px-4 py-1 text-center flex flex-col min-w-[90px]">
+                    <span class="text-[10px] font-black text-gray-400">TIME LEFT</span>
+                    <span id="hud-timer" class="text-2xl font-black text-red-500">60s</span>
+                </div>
+                <!-- ปุ่มช่วยออกกรณีฉุกเฉิน -->
+                <button onclick="exitToMainMenu()" class="bg-red-500 hover:bg-red-400 text-white border-4 border-black rounded-2xl px-4 py-2 font-bold cartoon-btn flex items-center gap-1 text-sm">
+                    <i data-lucide="log-out" class="w-4 h-4"></i> ออก (Exit)
+                </button>
+            </div>
+        </div>
+
+        <!-- หน้าจอจำตำแหน่ง/จำออเดอร์ (Shopping List Flash Panel) -->
+        <div id="shopping-list-flash" class="hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 bg-orange-100 border-4 border-black rounded-3xl p-6 shadow-[8px_8px_0px_0px_#000] text-center z-20">
+            <h3 class="text-2xl font-black text-orange-600 mb-1 flex items-center justify-center gap-1">💡 MEMORY LIST</h3>
+            <p class="text-xs font-bold text-gray-600 mb-4">จำสินค้าเหล่านี้ให้ดีก่อนแถบสีแดงจะเต็ม!</p>
+            <ul id="shopping-list-items" class="text-xl font-extrabold text-slate-800 space-y-2"></ul>
+            <div class="w-full bg-gray-200 rounded-full h-3.5 mt-4 border-2 border-black overflow-hidden">
+                <div id="shopping-list-progress" class="bg-red-500 h-full w-full"></div>
+            </div>
+        </div>
+
+        <!-- พื้นที่แสดงแผนที่ซูเปอร์มาร์เก็ตอีโมจิ (Supermarket Floor) -->
+        <div id="supermarket-floor" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6 max-w-7xl mx-auto w-full transition-transform duration-300">
+            <div id="vr-layout-container" class="w-full h-full">
+                <!-- ส่วนแผงชั้นวางสินค้า (Aisles) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="supermarket-grid">
+                    <!-- โซนต่าง ๆ จะถูกสร้างขึ้นที่นี่แบบไดนามิกด้วย Javascript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- กล่องจำลองบทสนทนาแคชเชียร์ (Cashier Conversation Screen Overlay) -->
+        <div id="cashier-overlay" class="hidden absolute inset-0 bg-black/60 flex items-center justify-center p-4 z-20">
+            <div class="bg-white border-4 border-black p-6 rounded-3xl max-w-xl w-full shadow-[8px_8px_0px_0px_#000] flex flex-col gap-4">
+                <div class="flex items-center gap-4">
+                    <span class="text-6xl animate-bounce">👩‍💼</span>
+                    <div>
+                        <h4 class="font-extrabold text-xl text-emerald-500">Cashier Counter</h4>
+                        <p id="cashier-bubble" class="text-2xl font-black text-slate-800">Hello, are you ready to pay?</p>
+                    </div>
+                </div>
+                <hr class="border-2 border-black">
+                <div id="cashier-answers" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <!-- ปุ่มคำศัพท์ทางเลือกบทสนทนา -->
+                </div>
+            </div>
+        </div>
+
+        <!-- แถบด้านล่าง: ตัวเลือกปรับโหมด VR และควบคุม -->
+        <div class="bg-white border-t-4 border-black p-3 flex justify-between items-center z-10">
+            <div class="flex items-center gap-2">
+                <span class="text-sm font-bold text-gray-500">💡 คำแนะนำ:</span>
+                <span class="text-sm font-black text-emerald-600">คลิกที่อีโมจิสินค้าเพื่อหยิบใส่รถเข็น</span>
+            </div>
+            <!-- ปุ่มสลับการแสดงผลแบบ VR สองตา (Cardboard Split Screen) -->
+            <button onclick="toggleCardboardVR()" class="bg-orange-400 hover:bg-orange-300 text-black font-extrabold border-4 border-black rounded-2xl px-4 py-2 text-sm cartoon-btn flex items-center gap-2">
+                <i data-lucide="smartphone" class="w-5 h-5"></i> สลับมุมมองสองตา (VR View)
+            </button>
+        </div>
+    </div>
+
+    <!-- UI Overlay: โมดัลวิธีเล่น (How to Play) -->
+    <div id="how-to-play-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+        <div class="bg-white border-4 border-black rounded-3xl max-w-lg w-full p-6 cartoon-panel relative">
+            <button onclick="toggleModal('how-to-play-modal')" class="absolute -top-4 -right-4 bg-red-500 hover:bg-red-400 border-4 border-black rounded-full p-2 cartoon-btn">
+                <i data-lucide="x" class="w-6 h-6 text-white"></i>
+            </button>
+            <h2 class="text-3xl font-extrabold text-sky-500 mb-4 text-center">📖 วิธีการเล่นง่ายนิดเดียว</h2>
+            <div class="space-y-3 text-slate-700 text-base">
+                <div class="flex items-start gap-2">
+                    <span class="bg-amber-400 border-2 border-black rounded-full px-2 py-0.5 font-bold text-xs">1</span>
+                    <p><strong>ทำภารกิจภาษาอังกฤษ:</strong> ฟังคำสั่งของ AI หรืออ่านหัวข้อโจทย์ด้านบน เช่น หาผลไม้สีแดง, ซื้อนม ฯลฯ</p>
+                </div>
+                <div class="flex items-start gap-2">
+                    <span class="bg-amber-400 border-2 border-black rounded-full px-2 py-0.5 font-bold text-xs">2</span>
+                    <p><strong>มองหาไอเท็ม:</strong> สินค้าทั้งหมดในแผนกจะวางโชว์เด่นอยู่บนเชลฟ์ คอยกวาดสายตาแตะรูป <strong>Emoji ที่ต้องการ</strong></p>
+                </div>
+                <div class="flex items-start gap-2">
+                    <span class="bg-amber-400 border-2 border-black rounded-full px-2 py-0.5 font-bold text-xs">3</span>
+                    <p><strong>ด่านสนทนาแคชเชียร์:</strong> เมื่อผ่านทุกภารกิจ จะได้จำลองบทสนทนาโต้ตอบง่าย ๆ ที่หน้าเคาน์เตอร์แคชเชียร์ด้วยนะ!</p>
+                </div>
+                <div class="flex items-start gap-2">
+                    <span class="bg-amber-400 border-2 border-black rounded-full px-2 py-0.5 font-bold text-xs">4</span>
+                    <p><strong>ระวังหัวใจ:</strong> ตอบผิดหนึ่งครั้งจะเสียพลังชีวิตหัวใจ 1 ดวง หากพลังหมดเกมจะสิ้นสุด</p>
+                </div>
+            </div>
+            <button onclick="toggleModal('how-to-play-modal')" class="w-full mt-6 py-3 bg-yellow-400 border-4 border-black text-black font-extrabold rounded-2xl cartoon-btn text-lg">
+                ตกลง เข้าใจแล้ว! 🛒
+            </button>
+        </div>
+    </div>
+
+    <!-- UI Overlay: โมดัลโหมดคุณครู (Teacher Mode) -->
+    <div id="teacher-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+        <div class="bg-white border-4 border-black rounded-3xl max-w-2xl w-full p-6 cartoon-panel relative overflow-y-auto max-h-[90vh]">
+            <button onclick="toggleModal('teacher-modal')" class="absolute top-4 right-4 bg-red-500 hover:bg-red-400 border-4 border-black rounded-full p-2 cartoon-btn">
+                <i data-lucide="x" class="w-5 h-5 text-white"></i>
+            </button>
+            <h2 class="text-3xl font-extrabold text-pink-500 mb-2 flex items-center gap-2 justify-center">
+                <i data-lucide="graduation-cap" class="w-8 h-8"></i> สำหรับคุณครู (Teacher Mode)
+            </h2>
+            <p class="text-center text-sm text-gray-500 mb-6">ปรับระดับการเรียนการสอนและขอบเขตข้อคำถามให้เข้ากับห้องเรียน</p>
+            
+            <div class="space-y-4 text-slate-700 text-sm">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-bold mb-1">จำนวนข้อคำถาม / รอบการเล่น</label>
+                        <input type="number" id="tc-questions" class="w-full border-2 border-black p-2 rounded-xl text-base" value="5" min="1" max="20">
+                    </div>
+                    <div>
+                        <label class="block font-bold mb-1">เวลาจำกัด (วินาที)</label>
+                        <input type="number" id="tc-time" class="w-full border-2 border-black p-2 rounded-xl text-base" value="60" min="10" max="300">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-bold mb-1">จำนวนหัวใจเริ่มต้น</label>
+                        <input type="number" id="tc-hearts" class="w-full border-2 border-black p-2 rounded-xl text-base" value="5" min="1" max="10">
+                    </div>
+                    <div>
+                        <label class="block font-bold mb-1">ระดับความยากของคำศัพท์</label>
+                        <select id="tc-diff" class="w-full border-2 border-black p-2 rounded-xl text-base">
+                            <option value="easy">Easy (ระดับง่าย - เน้นตอบศัพท์ทั่วไป)</option>
+                            <option value="medium" selected>Medium (ระดับปานกลาง - มีเงื่อนไขสีและจำนวน)</option>
+                            <option value="hard">Hard (ระดับท้าทาย - ฟังประโยคยากและคำนวณราคา)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 bg-gray-50 p-3 rounded-2xl border-2 border-black">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold">ระบบเสียงบรรยาย AI พูด</span>
+                        <input type="checkbox" id="tc-voice" class="w-6 h-6 accent-pink-500 border-2 border-black rounded" checked>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold">แสดงซับไตเติ้ลคำแปล</span>
+                        <input type="checkbox" id="tc-sub" class="w-6 h-6 accent-pink-500 border-2 border-black rounded" checked>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold mb-2">เลือกหมวดหมู่คำศัพท์ที่เปิดเรียน:</label>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs font-bold">
+                        <label class="flex items-center gap-1.5 p-2 bg-amber-50 rounded-xl border border-black cursor-pointer"><input type="checkbox" value="Fruits" checked class="tc-vocab"> 🍎 Fruits</label>
+                        <label class="flex items-center gap-1.5 p-2 bg-amber-50 rounded-xl border border-black cursor-pointer"><input type="checkbox" value="Vegetables" checked class="tc-vocab"> 🥦 Vegetables</label>
+                        <label class="flex items-center gap-1.5 p-2 bg-amber-50 rounded-xl border border-black cursor-pointer"><input type="checkbox" value="Food" checked class="tc-vocab"> 🍞 Food</label>
+                        <label class="flex items-center gap-1.5 p-2 bg-amber-50 rounded-xl border border-black cursor-pointer"><input type="checkbox" value="Drinks" checked class="tc-vocab"> 🧃 Drinks</label>
+                        <label class="flex items-center gap-1.5 p-2 bg-amber-50 rounded-xl border border-black cursor-pointer"><input type="checkbox" value="Snacks" checked class="tc-vocab"> 🍪 Snacks</label>
+                        <label class="flex items-center gap-1.5 p-2 bg-amber-50 rounded-xl border border-black cursor-pointer"><input type="checkbox" value="Toys" checked class="tc-vocab"> 🧸 Toys</label>
+                        <label class="flex items-center gap-1.5 p-2 bg-amber-50 rounded-xl border border-black cursor-pointer"><input type="checkbox" value="Clothing" checked class="tc-vocab"> 👕 Clothing</label>
+                        <label class="flex items-center gap-1.5 p-2 bg-amber-50 rounded-xl border border-black cursor-pointer"><input type="checkbox" value="Books" checked class="tc-vocab"> 📚 Books</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6">
+                <button onclick="saveTeacherConfig()" class="w-full py-3 bg-emerald-400 hover:bg-emerald-300 border-4 border-black text-black font-extrabold rounded-2xl cartoon-btn text-base">
+                    บันทึกและนำการตั้งค่าไปใช้
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- UI Overlay: โมดัลตารางอันดับคะแนน (Leaderboard) -->
+    <div id="leaderboard-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+        <div class="bg-white border-4 border-black rounded-3xl max-w-md w-full p-6 cartoon-panel relative">
+            <button onclick="toggleModal('leaderboard-modal')" class="absolute -top-4 -right-4 bg-red-500 hover:bg-red-400 border-4 border-black rounded-full p-2 cartoon-btn">
+                <i data-lucide="x" class="w-6 h-6 text-white"></i>
+            </button>
+            <h2 class="text-3xl font-extrabold text-yellow-500 mb-4 text-center flex items-center justify-center gap-2">
+                <i data-lucide="trophy" class="w-8 h-8 fill-yellow-400 text-black"></i> อันดับนักช้อปอัจฉริยะ
+            </h2>
+            <div id="leaderboard-list" class="space-y-2 mb-4">
+                <!-- ข้อมูลคะแนนแบบเรียลไทม์ -->
+            </div>
+            <button onclick="toggleModal('leaderboard-modal')" class="w-full py-3 bg-yellow-400 border-4 border-black text-black font-extrabold rounded-2xl cartoon-btn text-lg">
+                ปิดหน้าต่าง
+            </button>
+        </div>
+    </div>
+
+    <!-- UI Overlay: โมดัลตั้งค่าทั่วไป (Settings) -->
+    <div id="settings-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+        <div class="bg-white border-4 border-black rounded-3xl max-w-sm w-full p-6 cartoon-panel relative">
+            <button onclick="toggleModal('settings-modal')" class="absolute -top-4 -right-4 bg-red-500 hover:bg-red-400 border-4 border-black rounded-full p-2 cartoon-btn">
+                <i data-lucide="x" class="w-6 h-6 text-white"></i>
+            </button>
+            <h2 class="text-3xl font-extrabold text-violet-500 mb-4 text-center">⚙️ การตั้งค่าเสียง</h2>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block font-bold text-sm text-gray-600 mb-1 flex items-center gap-1">
+                        <i data-lucide="music" class="w-4 h-4"></i> ความดังเสียงเพลง (Music Volume)
+                    </label>
+                    <input type="range" id="volume-bgm" class="w-full" min="0" max="1" step="0.1" value="0.4" onchange="updateBgmVolume()">
+                </div>
+                <div>
+                    <label class="block font-bold text-sm text-gray-600 mb-1 flex items-center gap-1">
+                        <i data-lucide="volume-1" class="w-4 h-4"></i> ความดังเสียงเอฟเฟกต์ (SFX Volume)
+                    </label>
+                    <input type="range" id="volume-sfx" class="w-full" min="0" max="1" step="0.1" value="0.7">
+                </div>
+            </div>
+
+            <button onclick="toggleModal('settings-modal')" class="w-full mt-6 py-3 bg-violet-400 border-4 border-black text-black font-extrabold rounded-2xl cartoon-btn text-lg">
+                เสร็จเรียบร้อย
+            </button>
+        </div>
+    </div>
+
+    <!-- UI Overlay: หน้าจอรายงานผลเมื่อเล่นจบ (Game Over Screen) -->
+    <div id="game-over-screen" class="hidden absolute inset-0 bg-black/80 flex items-center justify-center z-40 p-4">
+        <div class="bg-white border-4 border-black rounded-3xl max-w-lg w-full p-8 cartoon-panel text-center relative animate-bounce">
+            <h2 id="go-heading" class="text-4xl md:text-5xl font-extrabold text-amber-500 drop-shadow-[2px_2px_0px_#000] mb-2 font-[Fredoka One]">
+                MISSION COMPLETE!
+            </h2>
+            <p id="go-greeting" class="text-xl font-bold text-emerald-500 mb-6">"Fantastic Shopping!"</p>
+
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="bg-amber-50 border-4 border-black rounded-2xl p-4">
+                    <span class="block text-sm text-gray-500 font-bold">คะแนนทั้งหมด</span>
+                    <span id="go-score" class="text-4xl font-black text-amber-600">0</span>
+                </div>
+                <div class="bg-amber-50 border-4 border-black rounded-2xl p-4">
+                    <span class="block text-sm text-gray-500 font-bold">หัวใจที่เหลือ</span>
+                    <span id="go-hearts" class="text-3xl font-black text-red-500">❤❤❤❤❤</span>
+                </div>
+            </div>
+
+            <!-- การบันทึกชื่อรับสถิติ -->
+            <div class="bg-gray-100 border-4 border-black p-4 rounded-2xl mb-6">
+                <label class="block font-bold text-sm text-gray-600 mb-2">ป้อนชื่อเล่นเพื่อเซฟสถิติของคุณ:</label>
+                <div class="flex gap-2">
+                    <input type="text" id="go-player-name" class="flex-1 border-2 border-black p-2 rounded-xl text-center text-lg font-bold" placeholder="เช่น น้องนนท์" value="Player1">
+                    <button onclick="saveScoreAndClose()" class="bg-emerald-400 hover:bg-emerald-300 border-2 border-black font-black px-4 rounded-xl cartoon-btn">บันทึก</button>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-3">
+                <button onclick="startGame()" class="py-3 bg-amber-400 hover:bg-amber-300 border-4 border-black font-extrabold text-lg rounded-2xl cartoon-btn">
+                    เล่นใหม่อีกครั้ง (Play Again)
+                </button>
+                <button onclick="exitToMainMenu()" class="py-3 bg-red-500 hover:bg-red-400 text-white border-4 border-black font-extrabold text-lg rounded-2xl cartoon-btn">
+                    กลับหน้าหลัก (Main Menu)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- UI Overlay: หน้าต่างแจ้งเตือนแบบน่ารัก -->
+    <div id="alert-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+        <div class="bg-white border-4 border-black rounded-3xl max-w-sm w-full p-6 cartoon-panel text-center">
+            <h3 id="alert-title" class="text-2xl font-black text-red-500 mb-2">แจ้งเตือน</h3>
+            <p id="alert-message" class="text-lg font-bold text-slate-800 mb-6"></p>
+            <button onclick="closeAlert()" class="w-full py-3 bg-yellow-400 border-4 border-black text-black font-extrabold rounded-2xl cartoon-btn text-lg">
+                ตกลง
+            </button>
+        </div>
+    </div>
+
+    <!-- ส่วน Script โครงสร้างเกมนักช้อป -->
+    <script>
+        // --- 1. คลังฐานข้อมูลคำศัพท์พร้อม Emoji คมชัด ค้นหาง่าย สลัดความซ้ำซ้อนออก ---
+        const WORDS_DB = {
+            Fruits: [
+                { name: "Apple", color: "Red", price: 15, emoji: "🍎" },
+                { name: "Banana", color: "Yellow", price: 10, emoji: "🍌" },
+                { name: "Orange", color: "Orange", price: 12, emoji: "🍊" },
+                { name: "Mango", color: "Yellow", price: 25, emoji: "🥭" },
+                { name: "Watermelon", color: "Green", price: 40, emoji: "🍉" },
+                { name: "Grapes", color: "Purple", price: 35, emoji: "🍇" },
+                { name: "Pineapple", color: "Yellow", price: 30, emoji: "🍍" },
+                { name: "Strawberry", color: "Red", price: 45, emoji: "🍓" },
+                { name: "Coconut", color: "Green", price: 25, emoji: "🥥" },
+                { name: "Pear", color: "Green", price: 20, emoji: "🍐" }
+            ],
+            Vegetables: [
+                { name: "Carrot", color: "Orange", price: 10, emoji: "🥕" },
+                { name: "Tomato", color: "Red", price: 8, emoji: "🍅" },
+                { name: "Potato", color: "Brown", price: 12, emoji: "🥔" },
+                { name: "Onion", color: "Purple", price: 15, emoji: "🧅" },
+                { name: "Cucumber", color: "Green", price: 6, emoji: "🥒" },
+                { name: "Corn", color: "Yellow", price: 15, emoji: "🌽" },
+                { name: "Mushroom", color: "Brown", price: 20, emoji: "🍄" }, // แทนกะหล่ำปลี ป้องกันความสับสน
+                { name: "Broccoli", color: "Green", price: 25, emoji: "🥦" },
+                { name: "Pumpkin", color: "Orange", price: 35, emoji: "🎃" },
+                { name: "Eggplant", color: "Purple", price: 18, emoji: "🍆" } // แทนผักสลัด
+            ],
+            Food: [
+                { name: "Bread", color: "Brown", price: 25, emoji: "🍞" },
+                { name: "Rice", color: "White", price: 15, emoji: "🍚" },
+                { name: "Egg", color: "White", price: 5, emoji: "🥚" },
+                { name: "Milk", color: "White", price: 20, emoji: "🥛" },
+                { name: "Cheese", color: "Yellow", price: 40, emoji: "🧀" },
+                { name: "Butter", color: "Yellow", price: 30, emoji: "🧈" },
+                { name: "Chicken", color: "Brown", price: 60, emoji: "🍗" },
+                { name: "Fish", color: "Blue", price: 50, emoji: "🐟" },
+                { name: "Noodles", color: "Yellow", price: 15, emoji: "🍜" },
+                { name: "Cake", color: "Pink", price: 80, emoji: "🍰" }
+            ],
+            Drinks: [
+                { name: "Water", color: "Blue", price: 10, emoji: "💧" },
+                { name: "Juice", color: "Orange", price: 20, emoji: "🧃" },
+                { name: "Tea", color: "Green", price: 15, emoji: "🍵" },
+                { name: "Coffee", color: "Brown", price: 30, emoji: "☕" },
+                { name: "Soda", color: "Red", price: 12, emoji: "🥤" }
+            ],
+            Snacks: [
+                { name: "Cookies", color: "Brown", price: 25, emoji: "🍪" },
+                { name: "Chocolate", color: "Brown", price: 35, emoji: "🍫" },
+                { name: "Candy", color: "Pink", price: 5, emoji: "🍬" },
+                { name: "Popcorn", color: "Yellow", price: 20, emoji: "🍿" }, // ปรับให้ตรงกับคำว่า Popcorn 🍿
+                { name: "Ice cream", color: "Pink", price: 30, emoji: "🍦" }
+            ],
+            Toys: [
+                { name: "Toy Bear", color: "Brown", price: 90, emoji: "🧸" },
+                { name: "Toy Car", color: "Red", price: 75, emoji: "🚗" },
+                { name: "Toy Robot", color: "Blue", price: 120, emoji: "🤖" },
+                { name: "Ball", color: "Blue", price: 15, emoji: "⚽" }
+            ],
+            Clothing: [
+                { name: "T-shirt", color: "Blue", price: 150, emoji: "👕" },
+                { name: "Cap", color: "Red", price: 80, emoji: "🧢" },
+                { name: "Socks", color: "White", price: 30, emoji: "🧦" }
+            ],
+            Books: [
+                { name: "Comic Book", color: "Green", price: 45, emoji: "📚" },
+                { name: "Story Book", color: "Purple", price: 60, emoji: "📕" },
+                { name: "Paint Palette", color: "Yellow", price: 35, emoji: "🎨" } // ปรับให้เป็นจานสีตรงตัว
+            ]
+        };
+
+        const WELCOME_VOICES = [
+            "Hello! Welcome to the supermarket!",
+            "Hi! Are you ready to shop?",
+            "Welcome! Let's go shopping!",
+            "Good morning! Let's buy some food.",
+            "Welcome back! New missions are waiting for you."
+        ];
+
+        const RESPONSES_CORRECT = ["Great!", "Excellent!", "Fantastic!", "Amazing!", "Well done!", "Perfect!"];
+        const RESPONSES_WRONG = ["Try again.", "Oops!", "Not quite.", "Almost.", "Keep trying."];
+        const RESPONSES_WIN = ["Mission Complete!", "Great Shopping!", "Excellent!", "Wonderful!"];
+        const RESPONSES_GAMEOVER = ["Thanks for shopping!", "Goodbye!", "See you next time!", "Have a nice day!"];
+
+        // ตั้งค่าระดับคุณครู
+        let config = {
+            maxMissions: 5,
+            timeLimit: 60,
+            initialHearts: 5,
+            difficulty: "medium",
+            categories: ["Fruits", "Vegetables", "Food", "Drinks", "Snacks", "Toys", "Clothing", "Books"],
+            voiceEnabled: true,
+            subtitlesEnabled: true
+        };
+
+        let state = {
+            score: 0,
+            hearts: 5,
+            timeLeft: 60,
+            currentMissionIndex: 0,
+            missions: [],
+            currentMission: null,
+            timerId: null,
+            shoppingListTimer: null,
+            isBgmPlaying: false,
+            soundContext: null,
+            isGameRunning: false,
+            spawnedItems: []
+        };
+
+        let tempLeaderboard = [
+            { name: "น้องบีม", score: 100 },
+            { name: "น้องฟ้า", score: 85 },
+            { name: "น้องพี", score: 70 }
+        ];
+
+        let isCardboardVR = false;
+
+        function initSound() {
+            if (!state.soundContext) {
+                state.soundContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (state.soundContext.state === "suspended") {
+                state.soundContext.resume();
+            }
+        }
+
+        function startBgm() {
+            initSound();
+            if (state.isBgmPlaying) return;
+            state.isBgmPlaying = true;
+            
+            const ctx = state.soundContext;
+            const tempo = 130;
+            const noteLength = 60 / tempo / 2;
+            let currentBeat = 0;
+            
+            const melody = [64, 66, 67, 69, 67, 66, 64, 62, 60, 62, 64, 67, 64, 62, 60, 59];
+            
+            function playStep() {
+                if (!state.isBgmPlaying) return;
+                
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                
+                osc.type = "sine";
+                const midiNote = melody[currentBeat % melody.length];
+                osc.frequency.setValueAtTime(440 * Math.pow(2, (midiNote - 69) / 12), ctx.currentTime);
+                
+                const volumeControl = document.getElementById("volume-bgm");
+                const bgmVol = volumeControl ? parseFloat(volumeControl.value) : 0.4;
+                
+                gain.gain.setValueAtTime(bgmVol * 0.15, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + noteLength - 0.02);
+                
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                
+                osc.start();
+                osc.stop(ctx.currentTime + noteLength);
+                
+                currentBeat++;
+                setTimeout(playStep, noteLength * 1000);
+            }
+            
+            playStep();
+        }
+
+        function stopBgm() {
+            state.isBgmPlaying = false;
+        }
+
+        function updateBgmVolume() {}
+
+        function playSfx(type) {
+            initSound();
+            const ctx = state.soundContext;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const now = ctx.currentTime;
+            
+            const sfxVol = parseFloat(document.getElementById("volume-sfx")?.value || 0.7);
+            
+            if (type === "correct") {
+                osc.type = "triangle";
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.setValueAtTime(659.25, now + 0.08);
+                osc.frequency.setValueAtTime(783.99, now + 0.16);
+                gain.gain.setValueAtTime(sfxVol * 0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            } else if (type === "wrong") {
+                osc.type = "sawtooth";
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.linearRampToValueAtTime(90, now + 0.3);
+                gain.gain.setValueAtTime(sfxVol * 0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } else if (type === "fanfare") {
+                osc.type = "square";
+                osc.frequency.setValueAtTime(392, now);
+                osc.frequency.setValueAtTime(523.25, now + 0.1);
+                osc.frequency.setValueAtTime(659.25, now + 0.2);
+                osc.frequency.setValueAtTime(783.99, now + 0.3);
+                gain.gain.setValueAtTime(sfxVol * 0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.6);
+            }
+        }
+
+        // --- ระบบเสียงสังเคราะห์ AI (Web Speech API) ---
+        function speakText(text) {
+            if (!config.voiceEnabled) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = "en-US";
+            utterance.rate = 0.85;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function speakGreeting() {
+            const txt = document.getElementById("menu-ai-speech").textContent;
+            speakText(txt);
+        }
+
+        function speakMission() {
+            if (state.currentMission) {
+                speakText(state.currentMission.voicePrompt);
+            }
+        }
+
+        function setupRandomGreeting() {
+            const randomGreet = WELCOME_VOICES[Math.floor(Math.random() * WELCOME_VOICES.length)];
+            document.getElementById("menu-ai-speech").textContent = `"${randomGreet}"`;
+        }
+
+        // --- ระบบสร้างภารกิจสุ่มประยุกต์แบบหลากหลายกว่า 300+ รูปแบบ ---
+        function generateMissions() {
+            const activeCats = config.categories.filter(c => WORDS_DB[c]);
+            if (activeCats.length === 0) activeCats.push("Fruits");
+
+            let pool = [];
+
+            // 1. หมวดหมู่: Find (ค้นหาง่ายดาย)
+            activeCats.forEach(cat => {
+                WORDS_DB[cat].forEach(item => {
+                    pool.push({
+                        type: "Find",
+                        item: item,
+                        text: `Find the ${item.name.toLowerCase()} ${item.emoji}`,
+                        voicePrompt: `Find the ${item.name}`,
+                        category: cat,
+                        check: (selected) => selected.name === item.name
+                    });
+                });
+            });
+
+            // 2. หมวดหมู่: Buy (ซื้อจำนวนหลายชิ้น)
+            const qtyNames = ["one", "two", "three", "four", "five"];
+            activeCats.forEach(cat => {
+                WORDS_DB[cat].slice(0, 5).forEach(item => {
+                    [2, 3].forEach(qty => {
+                        pool.push({
+                            type: "Buy",
+                            item: item,
+                            targetQty: qty,
+                            text: `Buy ${qtyNames[qty-1]} ${item.name.toLowerCase()}s ${item.emoji}`,
+                            voicePrompt: `Buy ${qtyNames[qty-1]} ${item.name}s`,
+                            category: cat,
+                            collected: 0,
+                            check: function(selected) {
+                                if (selected.name === item.name) {
+                                    this.collected++;
+                                    if (this.collected >= this.targetQty) return true;
+                                    speakText(`Good! Grab ${this.targetQty - this.collected} more.`);
+                                    return "partial";
+                                }
+                                return false;
+                            }
+                        });
+                    });
+                });
+            });
+
+            // 3. หมวดหมู่: Color (แยกตามสี)
+            const colors = ["Red", "Yellow", "Green", "Orange", "Brown", "Blue", "Purple"];
+            colors.forEach(col => {
+                pool.push({
+                    type: "Color",
+                    color: col,
+                    text: `Find something ${col.toLowerCase()} 🎨`,
+                    voicePrompt: `Find something ${col.toLowerCase()}`,
+                    category: "Color Mix",
+                    check: (selected) => selected.color === col
+                });
+            });
+
+            // 4. หมวดหมู่: Category (คัดจำแนกกลุ่ม)
+            activeCats.forEach(cat => {
+                pool.push({
+                    type: "Category",
+                    category: cat,
+                    text: `Find a ${cat.slice(0, -1).toLowerCase()} from shelf!`,
+                    voicePrompt: `Find any ${cat.slice(0, -1).toLowerCase()}`,
+                    category: "Classify",
+                    check: (selected) => {
+                        return WORDS_DB[cat].some(i => i.name === selected.name);
+                    }
+                });
+            });
+
+            // 5. หมวดหมู่: Price Challenge (วิเคราะห์งบประมาณภาษาอังกฤษ)
+            pool.push({
+                type: "Price",
+                text: "Buy something under 30 Baht! 🪙",
+                voicePrompt: "Buy something under thirty Baht",
+                category: "Math & Price",
+                check: (selected) => selected.price < 30
+            });
+            pool.push({
+                type: "Price",
+                text: "Find the cheapest item in the supermarket!",
+                voicePrompt: "Find the cheapest item in the supermarket",
+                category: "Math & Price",
+                check: (selected) => {
+                    const minPrice = Math.min(...state.spawnedItems.map(i => i.price));
+                    return selected.price === minPrice;
+                }
+            });
+
+            // 6. หมวดหมู่: Listening (ฝึกฟังล้วน ๆ ไร้คำเขียน)
+            activeCats.forEach(cat => {
+                const item = WORDS_DB[cat][Math.floor(Math.random() * WORDS_DB[cat].length)];
+                pool.push({
+                    type: "Listening",
+                    item: item,
+                    text: "🔊 (Listen to AI and select!)",
+                    voicePrompt: `Grab the ${item.name.toLowerCase()} please.`,
+                    category: "Listening Exam",
+                    check: (selected) => selected.name === item.name
+                });
+            });
+
+            // 7. หมวดหมู่: Shopping List Memory (ฝึกสมองความจำ)
+            const listItems = [];
+            for (let i = 0; i < 2; i++) {
+                const rCat = activeCats[Math.floor(Math.random() * activeCats.length)];
+                const rItem = WORDS_DB[rCat][Math.floor(Math.random() * WORDS_DB[rCat].length)];
+                if (!listItems.includes(rItem)) listItems.push(rItem);
+            }
+            if (listItems.length >= 2) {
+                pool.push({
+                    type: "ShoppingList",
+                    items: listItems,
+                    text: `Find items from the memorized list!`,
+                    voicePrompt: `Find the matching items from the shopping list`,
+                    category: "Memory Quest",
+                    collected: [],
+                    check: function(selected) {
+                        const match = this.items.find(it => it.name === selected.name);
+                        if (match && !this.collected.includes(match.name)) {
+                            this.collected.push(match.name);
+                            if (this.collected.length === this.items.length) return true;
+                            speakText("Got one! Find the next one.");
+                            return "partial";
+                        }
+                        return false;
+                    }
+                });
+            }
+
+            // Shuffle สับสุ่ม
+            pool.sort(() => Math.random() - 0.5);
+            state.missions = pool.slice(0, config.maxMissions);
+        }
+
+        // --- ระบบสปอว์นและวาดเชลฟ์สินค้า: แสดงผลครบทุกรายการ ป้องกันของไม่มีบนเชลฟ์ ---
+        const ZONE_CONFIGS = [
+            { id: "Fruits", title: "🍏 FRUITS", color: "bg-red-100 border-red-400" },
+            { id: "Vegetables", title: "🥦 VEGGIES", color: "bg-green-100 border-green-400" },
+            { id: "Food", title: "🍞 FOOD", color: "bg-amber-100 border-amber-400" },
+            { id: "Drinks", title: "🧃 DRINKS", color: "bg-cyan-100 border-cyan-400" },
+            { id: "Snacks", title: "🍪 SNACKS", color: "bg-purple-100 border-purple-400" },
+            { id: "Toys", title: "🧸 TOYS", color: "bg-pink-100 border-pink-400" },
+            { id: "Clothing", title: "👕 CLOTHES", color: "bg-indigo-100 border-indigo-400" },
+            { id: "Books", title: "📚 BOOKS", color: "bg-yellow-100 border-yellow-400" }
+        ];
+
+        function renderSupermarketMap() {
+            const grid = document.getElementById("supermarket-grid");
+            grid.innerHTML = "";
+            state.spawnedItems = [];
+
+            // ตรวจสอบเฉพาะหมวดหมู่ที่คุณครูติ๊กเปิดใช้
+            const activeZones = ZONE_CONFIGS.filter(z => config.categories.includes(z.id));
+
+            activeZones.forEach(zone => {
+                // สร้างการ์ดชั้นวาง
+                const shelf = document.createElement("div");
+                shelf.className = `shelf-card rounded-3xl p-4 bg-white ${zone.color} flex flex-col gap-3`;
+                
+                shelf.innerHTML = `
+                    <div class="flex justify-between items-center bg-white border-2 border-black rounded-xl px-3 py-1">
+                        <span class="font-extrabold text-sm md:text-base text-slate-800">${zone.title}</span>
+                        <span class="text-xs font-black bg-black text-white px-2 py-0.5 rounded-full">SHELF</span>
+                    </div>
+                `;
+
+                // ดึงสินค้าทั้งหมดในแผนกมาจัดแสดง (เพื่อแก้ปัญหาของขาดแผง!)
+                const allItems = WORDS_DB[zone.id] || [];
+
+                const itemsGrid = document.createElement("div");
+                itemsGrid.className = "grid grid-cols-2 sm:grid-cols-3 gap-2.5";
+
+                allItems.forEach(item => {
+                    // เก็บประวัติเข้ารายการสินค้าชั่วคราวเพื่อให้ระบบเช็คคำตอบคำนวณผลได้
+                    state.spawnedItems.push({
+                        ...item,
+                        category: zone.id
+                    });
+
+                    // สร้างปุ่มสินค้าเป็น Emoji ชัดเจน มีป้ายราคาบอกภาษาอังกฤษครบ
+                    const itemBtn = document.createElement("button");
+                    itemBtn.onclick = () => selectItem(item.name);
+                    itemBtn.className = "emoji-item bg-amber-50/40 hover:bg-amber-100 border-2 border-black rounded-2xl p-2 flex flex-col items-center justify-center relative active:scale-95 transition-transform duration-100";
+                    itemBtn.id = `item-btn-${item.name}`;
+
+                    itemBtn.innerHTML = `
+                        <div class="absolute top-1 right-1 px-1.5 py-0.5 bg-yellow-300 border border-black rounded text-[8px] font-black text-black">
+                            ฿${item.price}
+                        </div>
+                        <span class="text-4xl md:text-5xl my-1 block" id="emoji-display-${item.name}">${item.emoji}</span>
+                        <span class="text-[11px] md:text-xs font-extrabold text-slate-800 uppercase tracking-tight text-center leading-none mt-1">${item.name}</span>
+                    `;
+
+                    itemsGrid.appendChild(itemBtn);
+                });
+
+                shelf.appendChild(itemsGrid);
+                grid.appendChild(shelf);
+            });
+        }
+
+        // --- ระบบคลิกเก็บสินค้าและตรวจผลคำตอบ ---
+        function selectItem(itemName) {
+            if (!state.isGameRunning) return;
+
+            const selected = state.spawnedItems.find(i => i.name === itemName);
+            if (!selected) return;
+
+            // เอฟเฟกต์แอนิเมชันเวลากดไอคอนอีโมจิ
+            const element = document.getElementById(`emoji-display-${itemName}`);
+            if (element) {
+                element.classList.add("scale-125", "rotate-12");
+                setTimeout(() => {
+                    element.classList.remove("scale-125", "rotate-12");
+                }, 300);
+            }
+
+            const checkResult = state.currentMission.check(selected);
+            if (checkResult === true) {
+                playSfx("correct");
+                state.score += 10;
+
+                if (state.timeLeft > (config.timeLimit - 15)) {
+                    state.score += 5;
+                    showFeedbackText("Speed Bonus! ⚡ +5", "text-yellow-500");
+                } else {
+                    showFeedbackText(getRandomResponse(RESPONSES_CORRECT) + " 🎉", "text-emerald-500");
+                }
+
+                // สุ่มย้ายสินค้าเชลฟ์และขึ้นข้อถัดไป
+                renderSupermarketMap();
+                nextMission();
+            } else if (checkResult === "partial") {
+                playSfx("correct");
+                showFeedbackText("Correct! Keep going! 👍", "text-blue-500");
+            } else {
+                playSfx("wrong");
+                state.hearts--;
+                updateHeartsUI();
+                showFeedbackText(getRandomResponse(RESPONSES_WRONG) + " ❌", "text-red-500");
+
+                if (state.hearts <= 0) {
+                    endGame(false);
+                }
+            }
+        }
+
+        // --- ระบบควบคุมขั้นตอนและเวลาการเดินเกม ---
+        function startGame() {
+            initSound();
+            startBgm();
+
+            state.score = 0;
+            state.hearts = config.initialHearts;
+            state.timeLeft = config.timeLimit;
+            state.currentMissionIndex = 0;
+            state.isGameRunning = true;
+
+            document.getElementById("main-menu").classList.add("hidden");
+            document.getElementById("game-over-screen").classList.add("hidden");
+            document.getElementById("game-screen").classList.remove("hidden");
+
+            updateHeartsUI();
+            document.getElementById("hud-score").textContent = state.score;
+            document.getElementById("hud-timer").textContent = state.timeLeft + "s";
+
+            // จัดของขึ้นแผงก่อนสร้างคำสั่ง
+            renderSupermarketMap();
+
+            generateMissions();
+            startCurrentMission();
+
+            if (state.timerId) clearInterval(state.timerId);
+            state.timerId = setInterval(() => {
+                state.timeLeft--;
+                document.getElementById("hud-timer").textContent = state.timeLeft + "s";
+                if (state.timeLeft <= 0) {
+                    endGame(false);
+                }
+            }, 1000);
+        }
+
+        function startCurrentMission() {
+            state.currentMission = state.missions[state.currentMissionIndex];
+            document.getElementById("hud-mission-index").textContent = state.currentMissionIndex + 1;
+            document.getElementById("hud-max-missions").textContent = config.maxMissions;
+            document.getElementById("hud-category-badge").textContent = state.currentMission.category;
+
+            if (config.subtitlesEnabled) {
+                document.getElementById("hud-mission-text").textContent = state.currentMission.text;
+            } else {
+                document.getElementById("hud-mission-text").textContent = "🔊 (Listen to Shopie voice!)";
+            }
+
+            if (state.currentMission.type === "ShoppingList") {
+                const listContainer = document.getElementById("shopping-list-flash");
+                const listUl = document.getElementById("shopping-list-items");
+                listUl.innerHTML = "";
+
+                state.currentMission.items.forEach(it => {
+                    const li = document.createElement("li");
+                    li.innerHTML = `<span class="text-4xl">${it.emoji}</span> <span class="text-lg font-black">${it.name}</span>`;
+                    listUl.appendChild(li);
+                });
+
+                listContainer.classList.remove("hidden");
+
+                let barWidth = 100;
+                const speedStep = (50 / 4000) * 100; // 4 วินาที
+
+                if (state.shoppingListTimer) clearInterval(state.shoppingListTimer);
+                state.shoppingListTimer = setInterval(() => {
+                    barWidth -= speedStep;
+                    document.getElementById("shopping-list-progress").style.width = `${barWidth}%`;
+                    if (barWidth <= 0) {
+                        clearInterval(state.shoppingListTimer);
+                        listContainer.classList.add("hidden");
+                        speakText("Find them now!");
+                    }
+                }, 50);
+            }
+
+            speakMission();
+        }
+
+        function nextMission() {
+            state.currentMissionIndex++;
+            if (state.currentMissionIndex >= config.maxMissions) {
+                triggerCashierRound();
+            } else {
+                startCurrentMission();
+            }
+        }
+
+        function triggerCashierRound() {
+            speakText("Go to the checkout counter please.");
+            showFeedbackText("GO TO CHECKOUT! 🛒👩‍💼", "text-purple-600 font-extrabold");
+
+            const overlay = document.getElementById("cashier-overlay");
+            const bubble = document.getElementById("cashier-bubble");
+            const answersDiv = document.getElementById("cashier-answers");
+
+            overlay.classList.remove("hidden");
+            bubble.textContent = "Hi there! Are you ready to pay for all items?";
+            speakText(bubble.textContent);
+
+            answersDiv.innerHTML = `
+                <button onclick="respondToCashier(true, 'Yes, here is my cart!')" class="p-3 bg-emerald-400 hover:bg-emerald-300 border-2 border-black font-extrabold rounded-2xl text-slate-800 text-left">
+                    👍 Yes, here is my cart! (ใช่ครับ/ค่ะ นี่คือรถเข็นของฉัน)
+                </button>
+                <button onclick="respondToCashier(false, 'No, I want to play more.')" class="p-3 bg-red-400 hover:bg-red-300 border-2 border-black font-extrabold rounded-2xl text-slate-800 text-left">
+                    ❌ No, I am not ready. (ยังไม่พร้อมจ่ายเงิน)
+                </button>
+            `;
+        }
+
+        function respondToCashier(isCorrect, textReply) {
+            const bubble = document.getElementById("cashier-bubble");
+            const answersDiv = document.getElementById("cashier-answers");
+
+            if (isCorrect) {
+                playSfx("correct");
+                state.score += 20;
+                bubble.textContent = `Great! Your total is ${state.score * 2} Baht. Can I have the money?`;
+                speakText(bubble.textContent);
+
+                answersDiv.innerHTML = `
+                    <button onclick="finishCashierRound()" class="w-full col-span-2 p-3 bg-yellow-400 hover:bg-yellow-300 border-2 border-black font-black text-center text-lg rounded-2xl">
+                        💵 Here you are! (นี่ครับ/ค่ะเงินค่าของ)
+                    </button>
+                `;
+            } else {
+                playSfx("wrong");
+                bubble.textContent = "Okay, please make sure your cart is complete first!";
+                speakText(bubble.textContent);
+                setTimeout(() => {
+                    document.getElementById("cashier-overlay").classList.add("hidden");
+                }, 2000);
+            }
+        }
+
+        function finishCashierRound() {
+            speakText("Thank you so much! Have an awesome day!");
+            document.getElementById("cashier-overlay").classList.add("hidden");
+            setTimeout(() => {
+                endGame(true);
+            }, 800);
+        }
+
+        function endGame(isWin) {
+            state.isGameRunning = false;
+            if (state.timerId) clearInterval(state.timerId);
+            if (state.shoppingListTimer) clearInterval(state.shoppingListTimer);
+            stopBgm();
+
+            document.getElementById("game-screen").classList.add("hidden");
+            document.getElementById("shopping-list-flash").classList.add("hidden");
+            
+            const gameOver = document.getElementById("game-over-screen");
+            gameOver.classList.remove("hidden");
+
+            const heading = document.getElementById("go-heading");
+            const greeting = document.getElementById("go-greeting");
+            const scoreDisp = document.getElementById("go-score");
+            const heartsDisp = document.getElementById("go-hearts");
+
+            scoreDisp.textContent = state.score;
+            heartsDisp.textContent = "❤".repeat(Math.max(0, state.hearts));
+
+            if (isWin && state.hearts > 0) {
+                playSfx("fanfare");
+                heading.textContent = "GREAT SHOPPING! 🏆";
+                heading.className = "text-4xl md:text-5xl font-extrabold text-emerald-500 drop-shadow-[2px_2px_0px_#000] mb-2 font-[Fredoka One]";
+                const winMsg = getRandomResponse(RESPONSES_WIN);
+                greeting.textContent = `"${winMsg}"`;
+                speakText(`${winMsg}. Excellent work, you got ${state.score} points.`);
+            } else {
+                playSfx("wrong");
+                heading.textContent = "GAME OVER 💔";
+                heading.className = "text-4xl md:text-5xl font-extrabold text-red-500 drop-shadow-[2px_2px_0px_#000] mb-2 font-[Fredoka One]";
+                const loseMsg = getRandomResponse(RESPONSES_GAMEOVER);
+                greeting.textContent = `"${loseMsg}"`;
+                speakText(`Good try. ${loseMsg}`);
+            }
+        }
+
+        function exitToMainMenu() {
+            if (state.timerId) clearInterval(state.timerId);
+            if (state.shoppingListTimer) clearInterval(state.shoppingListTimer);
+            stopBgm();
+            state.isGameRunning = false;
+
+            document.getElementById("game-screen").classList.add("hidden");
+            document.getElementById("game-over-screen").classList.add("hidden");
+            document.getElementById("main-menu").classList.remove("hidden");
+            setupRandomGreeting();
+        }
+
+        // --- ระบบหน้าจอแบ่งข้างซ้ายขวาจำลองแว่น 3D VR Cardboard ---
+        function toggleCardboardVR() {
+            isCardboardVR = !isCardboardVR;
+            const container = document.getElementById("vr-layout-container");
+
+            if (isCardboardVR) {
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen();
+                }
+                container.className = "vr-split-screen w-full h-full";
+                
+                const leftView = document.getElementById("supermarket-grid");
+                const rightView = leftView.cloneNode(true);
+                rightView.id = "supermarket-grid-right";
+                
+                container.appendChild(rightView);
+                showFeedbackText("VR Cardboard Mode Active 🕶", "text-orange-500 font-extrabold");
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+                container.className = "w-full h-full";
+                const right = document.getElementById("supermarket-grid-right");
+                if (right) right.remove();
+            }
+        }
+
+        // --- ระบบควบคุมส่วนสนับสนุน UI อื่นๆ ---
+        function updateHeartsUI() {
+            const hDiv = document.getElementById("hud-hearts");
+            hDiv.innerHTML = "";
+            for (let i = 0; i < config.initialHearts; i++) {
+                const icon = document.createElement("i");
+                icon.setAttribute("data-lucide", "heart");
+                icon.className = `w-6 h-6 ${i < state.hearts ? "fill-red-500 text-red-500" : "text-gray-300"}`;
+                hDiv.appendChild(icon);
+            }
+            lucide.createIcons();
+        }
+
+        function showFeedbackText(text, colorClass) {
+            const fb = document.createElement("div");
+            fb.className = `fixed top-1/3 left-1/2 -translate-x-1/2 bg-white border-4 border-black px-6 py-3 rounded-full font-black text-2xl shadow-[4px_4px_0px_#000] ${colorClass} animate-bounce z-50 text-center`;
+            fb.innerHTML = text;
+            document.body.appendChild(fb);
+            setTimeout(() => {
+                fb.remove();
+            }, 1800);
+        }
+
+        function getRandomResponse(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function toggleModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.toggle("hidden");
+        }
+
+        function openTeacherMode() {
+            document.getElementById("tc-questions").value = config.maxMissions;
+            document.getElementById("tc-time").value = config.timeLimit;
+            document.getElementById("tc-hearts").value = config.initialHearts;
+            document.getElementById("tc-diff").value = config.difficulty;
+            document.getElementById("tc-voice").checked = config.voiceEnabled;
+            document.getElementById("tc-sub").checked = config.subtitlesEnabled;
+
+            document.querySelectorAll(".tc-vocab").forEach(cb => {
+                cb.checked = config.categories.includes(cb.value);
+            });
+
+            toggleModal("teacher-modal");
+        }
+
+        function saveTeacherConfig() {
+            config.maxMissions = parseInt(document.getElementById("tc-questions").value) || 5;
+            config.timeLimit = parseInt(document.getElementById("tc-time").value) || 60;
+            config.initialHearts = parseInt(document.getElementById("tc-hearts").value) || 5;
+            config.difficulty = document.getElementById("tc-diff").value;
+            config.voiceEnabled = document.getElementById("tc-voice").checked;
+            config.subtitlesEnabled = document.getElementById("tc-sub").checked;
+
+            const vocabChecked = [];
+            document.querySelectorAll(".tc-vocab").forEach(cb => {
+                if (cb.checked) vocabChecked.push(cb.value);
+            });
+            config.categories = vocabChecked;
+
+            toggleModal("teacher-modal");
+            showAlert("เรียบร้อย", "บันทึกการตั้งค่าของคุณครูเรียบร้อยแล้ว!", "text-green-500");
+        }
+
+        function showLeaderboard() {
+            const list = document.getElementById("leaderboard-list");
+            list.innerHTML = "";
+
+            tempLeaderboard.sort((a,b) => b.score - a.score);
+
+            tempLeaderboard.forEach((p, idx) => {
+                const row = document.createElement("div");
+                row.className = "flex justify-between items-center p-3 bg-amber-50 border-2 border-black rounded-xl font-bold text-slate-800";
+                let badge = `${idx + 1}.`;
+                if (idx === 0) badge = "🥇";
+                if (idx === 1) badge = "🥈";
+                if (idx === 2) badge = "🥉";
+                
+                row.innerHTML = `
+                    <span class="text-base">${badge} ${p.name}</span>
+                    <span class="text-lg font-black text-amber-600">${p.score} คะแนน</span>
+                `;
+                list.appendChild(row);
+            });
+
+            toggleModal("leaderboard-modal");
+        }
+
+        function saveScoreAndClose() {
+            const nameInput = document.getElementById("go-player-name");
+            const nameValue = nameInput.value.trim() || "Shopper";
+            tempLeaderboard.push({ name: nameValue, score: state.score });
+            nameInput.value = "";
+            showAlert("บันทึกสถิติแล้ว", "ระบบลงสถิติของคุณในลีดเดอร์บอร์ดเรียบร้อย!", "text-emerald-500");
+            document.getElementById("game-over-screen").classList.add("hidden");
+            exitToMainMenu();
+        }
+
+        function showAlert(title, msg, colorClass = "text-red-500") {
+            document.getElementById("alert-title").textContent = title;
+            document.getElementById("alert-title").className = `text-2xl font-black ${colorClass} mb-2`;
+            document.getElementById("alert-message").textContent = msg;
+            document.getElementById("alert-modal").classList.remove("hidden");
+        }
+
+        function closeAlert() {
+            document.getElementById("alert-modal").classList.add("hidden");
+        }
+
+        window.onload = function() {
+            setupRandomGreeting();
+            setTimeout(() => {
+                lucide.createIcons();
+            }, 100);
+        };
+    </script>
+</body>
+</html>
+
